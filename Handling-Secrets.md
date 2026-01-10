@@ -17,6 +17,14 @@ The simplest way to create sealed secrets is with kubeseal. Install the binary (
 
 Follow the docs on this. It's really easy. When done, commit the files.
 
+```powershell
+Get-Content [the secret] | kubeseal -o yaml | Out-File [the sealed secret name] -Encoding utf8
+```
+
+```bash
+cat [the secret] | kubeseal -o yaml > [the sealed secret name]
+```
+
 ## Troubleshooting
 
 check the CLI can communicate with the cluster controller with `kubeseal --fetch-cert`. If all is good, you will get the cert for the cluster added to your keychain. We need this so that kubeseal creates secrets only the cluster can decrypt.
