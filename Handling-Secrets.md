@@ -25,6 +25,15 @@ Get-Content [the secret] | kubeseal -o yaml | Out-File [the sealed secret name] 
 cat [the secret] | kubeseal -o yaml > [the sealed secret name]
 ```
 
+## Rolling down sealed secrets
+The controller uses a cert to get the private key for decoding secrets (public is used to sign). This rotates every 30 days by default. In order to make sure we don't lose access to certs, pull the secrets before killing the controller
+
+```bash
+kubectl get secrets -n kube-system -l sealedsecrets.bitnami.com/sealed-secrets-key -o yaml > sealed-secrets-keys.yaml
+```
+
+Take this file when doing the roll down as new keys will pop into here. When we spin up again, we can just apply this secret to put the keys back in. We can then apply the sealed secrets and they'll just work. Of course, this is imperfect as we'll end up with lots of secrets for each cert. A better solution is to recreate each secret and reseal with the latest key and only back that one up.
+
 ## Troubleshooting
 
 check the CLI can communicate with the cluster controller with `kubeseal --fetch-cert`. If all is good, you will get the cert for the cluster added to your keychain. We need this so that kubeseal creates secrets only the cluster can decrypt.
